@@ -1,1 +1,3 @@
 V4 : export LDossier direct sans sélection de modèle. Structure XML administrative neutralisée, sans données client ni opérateur. Index XML inclus, MDB et archives historiques non inclus : compatibilité import natif à vérifier dans LICIEL. Sauvegarder les missions avant mise à jour. Publier sur HTTPS à la même adresse.
+
+V5 : blocs photo distincts, actions verticales, reprise de la dernière localisation par mission.
