@@ -1,1 +1,105 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#006750"><link rel="manifest" href="manifest.webmanifest"><title>Assistant Terrain</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f6f4;color:#18342e;font:16px system-ui}header{background:#123d34;color:white;padding:18px;position:sticky;top:0;z-index:2}main{max-width:760px;margin:auto;padding:16px}section{background:white;border:1px solid #d5e2dc;border-radius:12px;padding:16px;margin:12px 0}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #b8cbc2;border-radius:8px}input,select,textarea{width:100%;margin:5px 0 12px;background:white}button{background:#006750;color:white;border:0;margin:4px 3px 4px 0;cursor:pointer}button.alt{background:#e2eee8;color:#123d34}label{display:block;font-weight:600}small{color:#536b61}header small{color:#c9e6d9}h2,h3{margin:0 0 12px}img{max-width:100%;max-height:150px}video{width:100%}details{margin:12px 0} .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px} .warn{color:#a03920}.terrain-overlay{position:fixed;inset:0;z-index:1000;background:white;display:flex;flex-direction:column;height:100dvh}.mapbar{padding:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:white}.mapbar select{width:auto;margin:0;max-width:100%}.mapbody{flex:1;position:relative;min-height:0}#terrainMap{position:absolute;inset:0}.reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;z-index:500;pointer-events:none;filter:drop-shadow(0 0 2px white)}.reticle:before,.reticle:after{content:'';position:absolute;background:#d71920}.reticle:before{width:44px;height:2px;top:21px}.reticle:after{height:44px;width:2px;left:21px}.reticle span{position:absolute;width:6px;height:6px;border-radius:50%;background:#d71920;left:19px;top:19px}.mapnotice{position:absolute;top:8px;left:8px;right:8px;z-index:600;background:white;color:#a03920;pointer-events:none}.mapnotice:empty{display:none}button:disabled{opacity:.5}.photo-block{border:1px solid #c9dbd2;border-radius:12px;padding:12px;margin:12px 0 16px;background:#f7faf8}.photo-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.photo-preview{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;background:#e8efeb;border-radius:8px}.photo-empty{padding:24px 8px;text-align:center;color:#536b61;border:1px dashed #b8cbc2;border-radius:8px}.photo-action{position:relative;display:block;text-align:center;background:#e2eee8;color:#123d34;padding:14px;border-radius:8px;margin-top:10px;overflow:hidden;cursor:pointer}.photo-action input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}.sample-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}.sample-actions button{width:100%;margin:0;min-height:48px}</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><header><strong>Assistant Terrain · Amiante & HAP</strong><br><small id="status">Ouverture du stockage…</small></header><main id="app"></main><script src="jszip.min.js"></script><script src="qrcode.js"></script><script src="templates.js"></script><script src="liciel-base.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="map.js"></script><script src="app.js"></script></html>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#22304E" media="(prefers-color-scheme: dark)"><link rel="manifest" href="manifest.webmanifest"><title>Assistant Terrain · Amiante & HAP</title><style>
+/* SOCOTEC palette: blue dominant (Light > Medium > Dark), body text Navy, no red / yellow / pink, no coloured band behind titles. */
+:root{--bg:#F0F6FB;--surface:#fff;--surface-2:#F0F6FB;--ink:#22304E;--muted:#55627A;--line:#BCC9D5;--line-soft:#D3E9F4;--title:#005499;--accent:#00ACE8;--primary:#005499;--primary-hover:#22304E;--primary-ink:#fff;--soft:#D3E9F4;--soft-hover:#BCE4FA;--soft-ink:#22304E;--ok:#fff;--ok-bg:#007E8B;--todo:#005499;--todo-bg:#fff;--todo-line:#0082DE;--tag:#22304E;--tag-bg:#BCE4FA;--focus:#00ACE8;--radius:12px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#22304E;--surface:#2A3A5C;--surface-2:#24345A;--ink:#fff;--muted:#BCC9D5;--line:#3E5179;--line-soft:#354870;--title:#00ACE8;--accent:#00ACE8;--primary:#00ACE8;--primary-hover:#4799C5;--primary-ink:#22304E;--soft:#354870;--soft-hover:#3E5179;--soft-ink:#fff;--ok:#fff;--ok-bg:#007E8B;--todo:#00ACE8;--todo-bg:transparent;--todo-line:#00ACE8;--tag:#22304E;--tag-bg:#BCE4FA;--focus:#00ACE8}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Arial,system-ui,-apple-system,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--surface);color:var(--ink);padding:12px 16px 10px;padding-top:max(12px,env(safe-area-inset-top));position:sticky;top:0;z-index:20;border-bottom:3px solid var(--accent)}
+header .brand{display:block;max-width:760px;margin:auto;font-weight:700;font-size:17px;color:var(--title)}
+header .status{display:block;max-width:760px;margin:2px auto 0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:8px 14px 32px}
+h2,h3{margin:0;line-height:1.25;color:var(--title)}h2{font-size:21px}h3{font-size:17px}
+.page-title{margin:22px 2px 4px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 2px 4px}
+.section-head button{margin:0}
+.card,section{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(34,48,78,.06)}
+.card>h2,.card>h3{margin-bottom:12px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
+.card-head h2,.card-head h3{margin:0;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:14px;margin:2px 0 12px;overflow-wrap:anywhere}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);padding:20px;text-align:center;color:var(--muted)}
+label{display:block;font-weight:600;font-size:14px;color:var(--ink)}
+input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:48px;margin:6px 0 14px}
+input::placeholder{color:var(--muted);opacity:.8}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+button{font:inherit;font-weight:600;font-size:15px;min-height:48px;padding:10px 16px;border:1px solid transparent;border-radius:8px;background:var(--primary);color:var(--primary-ink);cursor:pointer;margin:4px 8px 4px 0;touch-action:manipulation}
+button:hover{background:var(--primary-hover)}
+button.alt{background:var(--soft);color:var(--soft-ink)}button.alt:hover{background:var(--soft-hover)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}button.ghost:hover{background:var(--surface-2)}
+button.small{min-height:38px;padding:6px 12px;font-size:14px;margin:0}
+button.block{display:block;width:100%;margin:8px 0 0}
+button.danger{background:transparent;color:var(--ink);border-color:var(--line);margin-top:16px}button.danger:hover{background:var(--surface-2);border-color:var(--ink)}
+button.back{background:transparent;color:var(--title);padding:8px 4px;min-height:44px;margin:4px 0 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.back:hover{background:transparent;text-decoration:underline}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.toolbar,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.toolbar button,.actions button{margin:0;flex:1 1 160px}
+.stack{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}.stack button{margin:0;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+.badge{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid transparent;background:var(--soft);color:var(--soft-ink)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.todo{background:var(--todo-bg);color:var(--todo);border-color:var(--todo-line)}
+.badge.progress{background:var(--soft);color:var(--soft-ink)}
+.badge.hap{background:var(--tag-bg);color:var(--tag)}
+.chip{font-size:13px;color:var(--muted)}
+details.fold{margin:12px 0;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface-2);padding:0 14px}
+details.fold summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:48px;color:var(--ink)}
+details.fold[open]{padding-bottom:4px}
+.bin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line-soft)}
+.samples{list-style:none;margin:8px 0 4px;padding:0;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden}
+.samples li+li{border-top:1px solid var(--line-soft)}
+.samples li:nth-child(even) button.sample{background:var(--surface-2)}
+button.sample{display:flex;align-items:center;gap:10px;width:100%;margin:0;border-radius:0;background:var(--surface);color:var(--ink);text-align:left;padding:12px 14px;font-weight:400}
+button.sample:hover,.samples li:nth-child(even) button.sample:hover{background:var(--soft)}
+.sample-main{display:flex;flex-direction:column;min-width:0;flex:1}
+.sample-ref{font-weight:700}
+.sample-desc{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sample-desc.muted{color:var(--muted);font-style:italic}
+.sample-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.chev{color:var(--title);font-size:22px;line-height:1}
+.fixed-analysis{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:600}
+.switch{display:flex;align-items:center;gap:12px;min-height:48px;margin:0 0 12px;cursor:pointer;font-size:16px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
+.switch .track{position:relative;width:52px;height:30px;border-radius:999px;background:var(--line);flex:none;transition:background .15s}
+.switch .track:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.switch input:checked+.track{background:var(--accent)}.switch input:checked+.track:after{transform:translateX(22px)}
+.switch input:focus-visible+.track{outline:3px solid var(--focus);outline-offset:2px}
+.bottom-bar{position:sticky;bottom:0;z-index:10;display:flex;gap:8px;margin:12px -14px -32px;padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line-soft)}
+.bottom-bar button{flex:1;margin:0}
+img{max-width:100%}video{width:100%;border-radius:8px;margin-top:8px}
+#scanner:not(:empty){margin-top:8px}
+.photo-block{border:1px solid var(--line-soft);border-radius:10px;padding:12px;margin:12px 0;background:var(--surface-2)}
+.photo-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.photo-preview{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;background:var(--soft);border-radius:8px}
+.photo-empty{padding:28px 8px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px;font-size:14px}
+.photo-action{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center;background:var(--primary);color:var(--primary-ink);padding:12px;border-radius:8px;margin-top:10px;overflow:hidden;cursor:pointer}
+.photo-action:hover{background:var(--primary-hover)}
+.photo-action input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}
+.photo-action:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.warn{color:var(--title)}
+.terrain-overlay{position:fixed;inset:0;z-index:1000;background:var(--surface);display:flex;flex-direction:column;height:100dvh}
+.mapbar{padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line-soft)}
+.mapbar strong{color:var(--title)}
+.mapbar:last-child{border-bottom:0;border-top:1px solid var(--line-soft);padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.mapbar button{margin:0}.mapbar select{width:auto;margin:0;max-width:100%}
+#mapCoords{flex:1 1 100%;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mapbody{flex:1;position:relative;min-height:0}#terrainMap{position:absolute;inset:0}
+.reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;z-index:500;pointer-events:none;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff)}
+.reticle:before,.reticle:after{content:'';position:absolute;background:#00ACE8}.reticle:before{width:44px;height:3px;top:20.5px}.reticle:after{height:44px;width:3px;left:20.5px}
+.reticle span{position:absolute;width:8px;height:8px;border-radius:50%;background:#22304E;border:2px solid #fff;left:18px;top:18px}
+.mapnotice{position:absolute;top:8px;left:8px;right:8px;z-index:600;background:#BCE4FA;color:#22304E;padding:8px 10px;border-radius:8px;font-size:14px;pointer-events:none}.mapnotice:empty{display:none}
+.scan-overlay{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;height:100dvh;background:#22304E;color:#fff;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.scan-top{display:flex;flex-direction:column;gap:2px;padding:4px 2px 10px}
+.scan-label{font-size:14px;color:#BCC9D5}.scan-ref{font-size:34px;line-height:1.1;color:#fff;overflow-wrap:anywhere}
+.scan-info{font-size:15px;color:#fff;overflow-wrap:anywhere}.scan-count{font-size:13px;color:#00ACE8;font-weight:600}
+.scan-video{position:relative;flex:1;min-height:0;border-radius:12px;overflow:hidden;background:#141F35}
+.scan-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}
+.scan-frame{position:absolute;left:50%;top:50%;width:min(62vw,260px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #00ACE8;border-radius:16px;box-shadow:0 0 0 9999px rgba(20,31,53,.35)}
+.scan-overlay.finished .scan-frame{display:none}
+.scan-msg{min-height:44px;margin:10px 0 6px;padding:10px 12px;border-radius:8px;font-weight:600;font-size:16px;overflow-wrap:anywhere}.scan-msg:empty{visibility:hidden}
+.scan-msg.ok{background:#007E8B;color:#fff}.scan-msg.warn{background:#BCE4FA;color:#22304E}.scan-msg.info{background:#354870;color:#fff}
+.scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scan-actions button{margin:0}
+.scan-actions #scanDone{grid-column:1/-1;background:#00ACE8;color:#22304E}.scan-actions #scanDone:hover{background:#4799C5}
+.scan-actions button.alt{background:#354870;color:#fff}.scan-actions button.alt:hover{background:#3E5179}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><header><span class="brand">Assistant Terrain · Amiante & HAP</span><span class="status" id="status" role="status" aria-live="polite">Ouverture du stockage…</span></header><main id="app"></main><script src="jszip.min.js"></script><script src="qrcode.js"></script><script src="templates.js"></script><script src="liciel-base.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="map.js"></script><script src="app.js"></script></html>

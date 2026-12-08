@@ -1,3 +1,9 @@
 V4 : export LDossier direct sans sélection de modèle. Structure XML administrative neutralisée, sans données client ni opérateur. Index XML inclus, MDB et archives historiques non inclus : compatibilité import natif à vérifier dans LICIEL. Sauvegarder les missions avant mise à jour. Publier sur HTTPS à la même adresse.
 
 V5 : blocs photo distincts, actions verticales, reprise de la dernière localisation par mission.
+
+V5.1 : interface retravaillée (cartes, statuts Complet / À compléter, interrupteur HAP, barre d’action fixe, mode sombre). Liste déroulante Couche (Couche 01 à 03, supérieure, intermédiaire, inférieure, unique, Autre… en saisie libre). Couche obligatoire au contrôle avant finalisation / export.
+Suppression d’une zone (avec ses prélèvements) ou d’un prélèvement, après confirmation.
+Couleurs SOCOTEC (bleus dominants, texte Navy, Segoe UI / Arial), mode sombre Navy.
+Liste déroulante Matériau / description (Autre… en saisie libre ; saisie libre conservée pour les zones Hors liste).
+Scan QR continu en plein écran : prélèvement ciblé affiché en grand, confirmation de chaque scan, « Passer » et « Annuler le dernier scan ».
